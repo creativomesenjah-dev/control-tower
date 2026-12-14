@@ -656,7 +656,7 @@ private:
 class SirenView : public Panel, public Refreshable
 {
 public:
-    // Panel como el de una Benidub DS01: 4 tonos, MANUAL, PITCH (3), LFO (3) y latch
+    // Sirena física: 4 modos (mantener), latch, cortar ecos; PITCH y RATE; delay PT2399 propio
     SirenView (Engine& e, Controller& c) : Panel ("SIRENA DUB", Colours::red), engine (e)
     {
         auto& p = e.params;
@@ -666,44 +666,43 @@ public:
             b->litWhen = [this, i] { return engine.getSirenPlaying() == i || engine.getSirenLatched() == i; };
             addAndMakeVisible (b);
         }
-        pitchB = std::make_unique<ActionButton> (c, A::SirenPitchNext, "PITCH", Colours::red);
-        speedB = std::make_unique<ActionButton> (c, A::SirenSpeedNext, "LFO", Colours::red);
         latchB = std::make_unique<ParamToggle> (p, P::SirenLatch, "LATCH", Colours::red);
-        for (juce::Component* x : { (juce::Component*) pitchB.get(), (juce::Component*) speedB.get(), (juce::Component*) latchB.get() }) addAndMakeVisible (x);
+        killB = std::make_unique<ActionButton> (c, A::SirenEchoKill, "CORTAR ECOS", Colours::red);
+        addAndMakeVisible (*latchB);
+        addAndMakeVisible (*killB);
         auto knob = [&] (P param, const char* name) { auto* k = knobs.add (new ParamKnob (p, param, u8 (name), Colours::red)); addAndMakeVisible (k); };
-        knob (P::SirenPitch, "TONO FINO");
-        knob (P::SirenRate, "VELOC. FINA");
+        knob (P::SirenPitch, "PITCH");
+        knob (P::SirenRate, "RATE");
         knob (P::SirenLevel, "VOLUMEN");
-        knob (P::SirenEcho, "AL ECHO");
+        knob (P::SirenDelay, "DELAY");
+        knob (P::SirenFb, "REPETIC.");
+        knob (P::SirenMix, "ECOS");
     }
     void refresh() override
     {
         for (auto* b : sirens) b->refresh();
         for (auto* k : knobs) k->refresh();
-        auto& p = engine.params;
-        pitchB->setButtonText (juce::String::fromUTF8 ("PITCH ") + juce::String::fromUTF8 (sirenPitchName (p.choice (P::SirenPitchPos))));
-        speedB->setButtonText (juce::String::fromUTF8 ("LFO ") + juce::String::fromUTF8 (sirenSpeedName (p.choice (P::SirenSpeed))));
         latchB->refresh();
+        killB->refresh();
     }
     void resized() override
     {
         auto r = content();
-        auto b1 = r.removeFromTop (22), b2 = r.removeFromTop (22), b3 = r.removeFromTop (22), b4 = r.removeFromTop (22);
+        auto b1 = r.removeFromTop (22), b2 = r.removeFromTop (22), b3 = r.removeFromTop (22);
         const int w2 = b1.getWidth() / 2;
         sirens[0]->setBounds (b1.removeFromLeft (w2).reduced (1)); sirens[1]->setBounds (b1.reduced (1));
         sirens[2]->setBounds (b2.removeFromLeft (w2).reduced (1)); sirens[3]->setBounds (b2.reduced (1));
-        sirens[4]->setBounds (b3.removeFromLeft (w2).reduced (1)); latchB->setBounds (b3.reduced (1));
-        pitchB->setBounds (b4.removeFromLeft (w2).reduced (1)); speedB->setBounds (b4.reduced (1));
+        latchB->setBounds (b3.removeFromLeft (w2).reduced (1)); killB->setBounds (b3.reduced (1));
         r.removeFromTop (2);
-        const int kw = r.getWidth() / 2, kh = r.getHeight() / 2;
+        const int kw = r.getWidth() / 3, kh = r.getHeight() / 2;
         for (int i = 0; i < knobs.size(); ++i)
-            knobs[i]->setBounds (r.getX() + (i % 2) * kw, r.getY() + (i / 2) * kh, kw, kh);
+            knobs[i]->setBounds (r.getX() + (i % 3) * kw, r.getY() + (i / 3) * kh, kw, kh);
     }
 private:
     Engine& engine;
     juce::OwnedArray<ActionButton> sirens;
-    std::unique_ptr<ActionButton> pitchB, speedB;
     std::unique_ptr<ParamToggle> latchB;
+    std::unique_ptr<ActionButton> killB;
     juce::OwnedArray<ParamKnob> knobs;
 };
 

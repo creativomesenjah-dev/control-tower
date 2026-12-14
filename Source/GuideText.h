@@ -48,9 +48,8 @@ PADS (el modo se cambia con los botones de modo, como siempre)
   BEAT JUMP ......... AISLADOR (divisor de frecuencias):
                       1-5 kill de cada banda · 6 FLAT · 7 SUB BOOST · 8 cambiar vías 3/4/5
   SAMPLER ........... samples 1-8 (izq.) y 9-16 (der.) · SHIFT + pad: parar
-  KEYBOARD (SHIFT) .. SIRENA: 1 SENO 1 · 2 SENO 2 · 3 TEST · 4 CUADRADA (mantener)
-                      5 MANUAL (mantener: sube · soltar: baja) · 6 LFO lento/medio/rápido
-                      7 PITCH grave/media/aguda · 8 LATCH (cada toque prende / apaga)
+  KEYBOARD (SHIFT) .. SIRENA (respaldo del nanoPAD2): 1 WOOP · 2 TRINO · 3 DOS TONOS · 4 FIJO
+                      (mantener) · 5 LATCH · 6 DELAY − · 7 DELAY + · 8 CORTAR ECOS
   BEAT LOOP (SHIFT) . tiempo del echo: 1/16 1/8 1/8· 1/4 1/4· 1/2 1/4T · 8 TAP
   PAD FX2 (SHIFT) ... CABEZALES del echo: 1 · 2 · 3 · 1+2 · 2+3 · 1+3 · 1+2+3 · 8 siguiente
   KEY SHIFT ......... libre: asignalo en MAPEO MIDI
@@ -58,16 +57,17 @@ PADS (el modo se cambia con los botones de modo, como siempre)
 KORG nanoPAD2 (cambiá de escena con el botón SCENE)
 ────────────────────────────────────────────────────────────
 PAD XY .............. X = tiempo del echo · Y = intensidad
-                      con una sirena sonando: X = tono · Y = velocidad
+                      con una sirena sonando: X = PITCH · Y = RATE de la sirena
                       al soltar el dedo, los valores quedan donde estaban
 
-ESCENA 1 · DUB / ECHO, igual que Dub Echo (notas 36 a 51, en este orden)
-  THROW · TAP · KILL · FREEZE · ENVÍO FIJO
-  1/8 · 1/8· · 1/4 · 1/4· · 1/4T · TIEMPO − · TIEMPO + (mantener)
-  sirena: SENO 1 · SENO 2 · TEST · CUADRADA
+ESCENA 1 · ECHO + SIRENA (notas 36 a 51, en este orden)
+  echo: THROW · ENVÍO FIJO · KILL · 1/8 · TAP · FREEZE
+  sirena: WOOP · TRINO · DOS TONOS · FIJO (mantener) · LATCH
+          DELAY − · DELAY + (mantener: el tiempo se mueve y hace el "zip")
+          REPETICIONES − · REPETICIONES + (mantener) · CORTAR ECOS
 
 ESCENA 2 · SPRING, AISLADOR Y ENVÍOS (notas 52 a 67)
-  THROW SPRING · SPRING FIJO · THROW ECHO+SPRING · SIRENA MANUAL
+  THROW SPRING · SPRING FIJO · THROW ECHO+SPRING · ECHO 1/4
   KILL 1 · KILL 2 · KILL 3 · KILL 4 · KILL 5 · FLAT · SUB BOOST · VÍAS 3/4/5
   ENVÍO DESDE CANAL 1 · CANAL 2 · LOS DOS · PARAR SAMPLES
 
@@ -84,9 +84,10 @@ Si el eje X no responde: apagá el botón TOUCH SCALE del nanoPAD2.
 
 TECLADO
 ────────────────────────────────────────────────────────────
-Z X C V (mantener) ..... sirena: SENO 1 · SENO 2 · TEST · CUADRADA
-B (mantener) ........... sirena MANUAL
-N / M / J .............. sirena: siguiente pitch / velocidad de LFO / latch
+Z X C V (mantener) ..... sirena: WOOP · TRINO · DOS TONOS · FIJO
+B ...................... sirena: LATCH
+N / M (mantener) ....... sirena: DELAY − / DELAY +
+J ...................... sirena: CORTAR ECOS
 E / R (mantener) ....... throw al echo / al spring
 F (mantener) ........... freeze del echo
 K / T .................. kill del echo / tap tempo

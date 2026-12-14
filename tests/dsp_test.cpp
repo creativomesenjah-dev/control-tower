@@ -180,24 +180,57 @@ int main()
         check (std::abs (c) < 0.05f && h1 < -40.0f && l1 < -40.0f && pk > 6.0f, "HP / LP master 24 dB con resonancia");
     }
 
-    // 4e) Sirena: suena, cae al soltar y se apaga
+    // 4e) Sirena: suena, no tiene DC, el delay repite al tiempo pedido y se apaga sola
     {
         Siren s; s.prepare (SR);
         bool ok = true;
+        // woop: período y profundidad medidos en la sirena física (0,69 s, ~7,6 semitonos)
+        {
+            SirenParams sp; sp.pitchHz = 320.0f; sp.mix = 0.0f; s.setParams (sp);
+            s.reset(); s.noteOn (0);
+            std::vector<float> o ((size_t) SR * 3, 0.0f);
+            s.process (o.data(), (int) o.size(), 1.0f);
+            // pitch por cruces por cero en ventanas de 20 ms
+            std::vector<float> hz;
+            for (size_t a = (size_t) (0.7f * SR); a + 882 < o.size(); a += 441)
+            {
+                int zc = 0; for (size_t i = a + 1; i < a + 882; ++i) if ((o[i - 1] < 0) != (o[i] < 0)) ++zc;
+                hz.push_back (zc * 0.5f / 0.02f);
+            }
+            const float hi = *std::max_element (hz.begin(), hz.end()), lo = *std::min_element (hz.begin(), hz.end());
+            const float depth = 12.0f * std::log2 (hi / lo);
+            std::printf ("     sirena WOOP: %.0f..%.0f Hz (%.1f semitonos)\n", lo, hi, depth);
+            ok = ok && depth > 6.0f && depth < 9.5f && hi > 290.0f && hi < 350.0f;
+            s.noteOff();
+        }
+        // delay: un golpe corto y el primer eco llega a los ms pedidos
+        {
+            SirenParams sp; sp.pitchHz = 600.0f; sp.delayMs = 200.0f; sp.feedback = 0.4f; sp.mix = 0.7f;
+            s.prepare (SR); s.setParams (sp); s.noteOn (3);
+            std::vector<float> o ((size_t) SR, 0.0f);
+            s.process (o.data(), 2205, 1.0f);          // 50 ms
+            s.noteOff();
+            s.process (o.data() + 2205, (int) o.size() - 2205, 1.0f);
+            float best = 0; int at = 0;
+            for (int i = (int) (0.12f * SR); i < (int) (0.40f * SR); ++i) if (std::abs (o[(size_t) i]) > best) { best = std::abs (o[(size_t) i]); at = i; }
+            std::printf ("     sirena delay: primer eco a %.0f ms (pedido 200)\n", at * 1000.0f / SR);
+            ok = ok && at > (int) (0.19f * SR) && at < (int) (0.26f * SR);
+        }
         for (int pr = 0; pr < kNumSirenPresets; ++pr)
         {
+            SirenParams sp; s.setParams (sp);
             s.reset(); s.noteOn (pr);
             std::vector<float> o ((size_t) SR, 0.0f);
             s.process (o.data(), (int) o.size(), 1.0f);
             float pk = 0, dc = 0; for (float v : o) { pk = std::max (pk, std::abs (v)); dc += v; }
             dc /= (float) o.size();
             s.noteOff();
-            std::vector<float> t ((size_t) SR * 6, 0.0f);
-            s.process (t.data(), (int) t.size(), 1.0f);
+            std::vector<float> t ((size_t) SR * 12, 0.0f);
+            for (size_t a = 0; a < t.size(); a += 512) s.process (t.data() + a, (int) std::min<size_t> (512, t.size() - a), 1.0f);
             std::printf ("     sirena %d: pico %.3f, DC %.4f, apagada %s\n", pr, pk, dc, s.isActive() ? "no" : "sí");
-            ok = ok && pk > 0.1f && pk < 0.5f && std::abs (dc) < 0.01f && ! s.isActive();
+            ok = ok && pk > 0.1f && pk < 0.8f && std::abs (dc) < 0.01f && ! s.isActive();
         }
-        check (ok, "sirenas: nivel, sin DC, se apagan");
+        check (ok, "sirena física: woop medido, delay al tiempo pedido, sin DC, se apaga");
     }
 
     // 5) Limitador: nunca pasa el techo

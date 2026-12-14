@@ -60,14 +60,16 @@ enum class Kind { Hold, Trigger };
     X (EchoHeadNext,"echoHeadNext","Echo: siguiente modo de cabezales", Trigger) \
     X (RevThrow,   "revThrow",   "Spring: throw (mantener)",        Hold)    \
     X (RevLatchT,  "revLatchT",  "Spring: envío fijo on/off",       Trigger) \
-    X (Siren1,     "siren1",     "Sirena: SENO 1",                  Hold)    \
-    X (Siren2,     "siren2",     "Sirena: SENO 2",                  Hold)    \
-    X (Siren3,     "siren3",     "Sirena: TEST",                    Hold)    \
-    X (Siren4,     "siren4",     "Sirena: CUADRADA",                Hold)    \
-    X (Siren5,     "siren5",     "Sirena: MANUAL",                  Hold)    \
-    X (SirenPitchNext,"sirenPitchNext","Sirena: siguiente pitch",   Trigger) \
-    X (SirenSpeedNext,"sirenSpeedNext","Sirena: siguiente velocidad de LFO", Trigger) \
+    X (Siren1,     "siren1",     "Sirena: WOOP",                    Hold)    \
+    X (Siren2,     "siren2",     "Sirena: TRINO",                   Hold)    \
+    X (Siren3,     "siren3",     "Sirena: DOS TONOS",               Hold)    \
+    X (Siren4,     "siren4",     "Sirena: FIJO",                    Hold)    \
     X (SirenLatchT,"sirenLatchT", "Sirena: latch on/off",           Trigger) \
+    X (SirenDelayShorter,"sirenDelayShorter","Sirena: delay más corto (mantener)", Hold) \
+    X (SirenDelayLonger,"sirenDelayLonger","Sirena: delay más largo (mantener)",   Hold) \
+    X (SirenFbDown,"sirenFbDown", "Sirena: menos repeticiones (mantener)", Hold) \
+    X (SirenFbUp,  "sirenFbUp",   "Sirena: más repeticiones (mantener)",   Hold) \
+    X (SirenEchoKill,"sirenEchoKill","Sirena: cortar los ecos",     Trigger) \
     X (KillT1,     "killT1",     "Aislador: kill banda 1",          Trigger) \
     X (KillT2,     "killT2",     "Aislador: kill banda 2",          Trigger) \
     X (KillT3,     "killT3",     "Aislador: kill banda 3",          Trigger) \

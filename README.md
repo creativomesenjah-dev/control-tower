@@ -65,7 +65,7 @@ La FLX4 cambia de modo cuando el programa le confirma el botón; Control Tower l
 | **PAD FX1** → *echo y spring* | 1 throw echo · 2 throw spring · 3 freeze · 4 kill echo · 5 tiempo − · 6 tiempo + (mantener) · 7 envío fijo echo · 8 envío fijo spring |
 | **BEAT JUMP** → *aislador* | 1-5 kill de cada banda · 6 FLAT · 7 SUB BOOST · 8 cambiar vías 3/4/5 |
 | **SAMPLER** | samples 1-8 (izquierda) y 9-16 (derecha); SHIFT + pad: parar |
-| **KEYBOARD** (SHIFT) → *sirena* | 1 SENO 1 · 2 SENO 2 · 3 TEST · 4 CUADRADA · 5 MANUAL · 6 LFO · 7 PITCH · 8 LATCH |
+| **KEYBOARD** (SHIFT) → *sirena* (respaldo del nanoPAD2) | 1 WOOP · 2 TRINO · 3 DOS TONOS · 4 FIJO · 5 LATCH · 6 DELAY − · 7 DELAY + · 8 CORTAR ECOS |
 | **BEAT LOOP** (SHIFT) → *tiempo del echo* | 1/16 · 1/8 · 1/8· · 1/4 · 1/4· · 1/2 · 1/4T · TAP |
 | **PAD FX2** (SHIFT) → *cabezales del echo* | 1 · 2 · 3 · 1+2 · 2+3 · 1+3 · 1+2+3 · 8 siguiente modo |
 | **KEY SHIFT** | libre para asignar en MAPEO MIDI |
@@ -77,11 +77,12 @@ kills, throws y sirenas activas, y los vúmetros de canal.
 
 Se detecta solo. Usa las 4 escenas (botón SCENE): 64 pads.
 
-- **Pad XY**: X = tiempo del echo, Y = intensidad. Con una sirena sonando, X = tono e Y = velocidad
+- **Pad XY**: X = tiempo del echo, Y = intensidad. Con una sirena sonando, X = PITCH e Y = RATE
   de la sirena. Al soltar el dedo, los valores quedan donde estaban.
-- **Escena 1 · dub / echo** (como Dub Echo): throw, tap, kill, freeze, envío fijo, 1/8, 1/8·, 1/4,
-  1/4·, 1/4T, tiempo −, tiempo +, sirena SENO 1, SENO 2, TEST y CUADRADA.
-- **Escena 2 · spring, aislador y envíos**: throw spring, spring fijo, throw echo + spring, sirena MANUAL,
+- **Escena 1 · echo + sirena**: echo THROW, ENVÍO FIJO, KILL, 1/8, TAP, FREEZE · sirena WOOP, TRINO,
+  DOS TONOS, FIJO (mantener), LATCH, DELAY − / + (mantener: hace el "zip"), REPETICIONES − / +
+  (mantener) y CORTAR ECOS.
+- **Escena 2 · spring, aislador y envíos**: throw spring, spring fijo, throw echo + spring, echo 1/4,
   kills 1-5, FLAT, SUB BOOST, vías 3/4/5, envío desde canal 1 / 2 / los dos, parar samples.
 - **Escena 3 · samples 1 a 16.**
 - **Escena 4 · decks**: play y cue de cada deck, hot cues 1-4 de cada deck, reloop 1 y 2, load 1 y 2.
@@ -100,9 +101,10 @@ arrastrando un archivo.
 
 | Tecla | Acción |
 |---|---|
-| Z X C V (mantener) | sirena: SENO 1 · SENO 2 · TEST · CUADRADA |
-| B (mantener) | sirena MANUAL |
-| N / M / J | sirena: siguiente pitch · velocidad del LFO · latch |
+| Z X C V (mantener) | sirena: WOOP · TRINO · DOS TONOS · FIJO |
+| B | sirena: LATCH |
+| N / M (mantener) | sirena: DELAY − / DELAY + |
+| J | sirena: CORTAR ECOS |
 | E / R (mantener) | throw al echo / al spring |
 | F (mantener) | freeze del echo |
 | K / T | kill del echo / tap tempo |
@@ -141,11 +143,13 @@ arrastrando un archivo.
   dispersivos, así cada rebote llega como el "chirp" metálico de un resorte real y cada vuelta es más
   dispersa que la anterior. Calibrado contra la referencia: banda de ~400 Hz a ~2,5 kHz, cola de ~3,5 s
   con COLA al 60 %, estéreo bien abierto. TENSIÓN, COLA, TONO, y entrada desde el echo.
-- **Sirena dub** al estilo Benidub DS01, calibrada contra una grabación de referencia: onda cuadrada
-  con filtro cálido fijo, 4 TONOS (SENO 1, SENO 2, TEST, CUADRADA), PITCH grave / media / aguda,
-  LFO lento / medio / rápido, MANUAL (mantener: el tono sube como un capacitor cargándose; soltar: baja)
-  y LATCH. Al soltar, el tono cae ~3,5 semitonos y se apaga en ~80 ms, como la referencia. TONO FINO y
-  VELOC. FINA (o el XY del nanoPAD2) ajustan sobre lo elegido.
+- **Sirena dub física**, calibrada contra grabaciones de una sirena real: cuadrada brillante; WOOP con
+  la curva medida del capacitor de un 555 (subida rápida, bajada lenta, ciclo de 0,69 s, ~7,6
+  semitonos), TRINO, DOS TONOS y FIJO; PITCH continuo (110 Hz a 2,3 kHz) y RATE; LATCH. Al soltar el
+  tono queda donde estaba y se apaga en ~60 ms. **Delay propio tipo PT2399** (80-350 ms): DELAY,
+  REPETIC. (hasta dispararse), ECOS; eco oscuro y sin graves; al mover el tiempo con ecos sonando los
+  ecos cambian de pitch (el "zip"). CORTAR ECOS los apaga en 30 ms. El envío al space echo sigue
+  disponible en MAPEO MIDI ("Sirena: al space echo"), apagado de fábrica.
 - **Samples**: 16 ranuras. Clic derecho o arrastrar un archivo para cargar. Se recuerdan al reabrir.
 - **Entrada en vivo**: micrófono o línea de la placa, con envío al echo.
 - **Master**: filtros HP y LP separados (24 dB, analógicos, con resonancia), drive, nivel, limitador, vúmetros y **REC**. La grabación queda

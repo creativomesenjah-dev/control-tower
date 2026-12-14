@@ -73,6 +73,8 @@ public:
 
     // --- efectos: "mantener" desde varias fuentes
     Hold echoThrow, revThrow, echoFreeze, echoShorter, echoLonger;
+    Hold sirenDelayShorter, sirenDelayLonger, sirenFbDown, sirenFbUp;     // mantener: mueven el delay de la sirena
+    void killSirenEchoes() { sirenKillReq.fetch_add (1); }
     std::array<Hold, kNumSirenPresets> sirenHold;
     void setSiren (int preset, int src, bool down);
     int  getSirenPlaying() const { return sirenPlaying.load(); }
@@ -83,7 +85,8 @@ public:
     bool isSpringSending() const { return revSending.load(); }
     void releaseAllHolds()
     {
-        for (auto* h : { &echoThrow, &revThrow, &echoFreeze, &echoShorter, &echoLonger }) h->mask.store (0);
+        for (auto* h : { &echoThrow, &revThrow, &echoFreeze, &echoShorter, &echoLonger,
+                         &sirenDelayShorter, &sirenDelayLonger, &sirenFbDown, &sirenFbUp }) h->mask.store (0);
         for (auto& h : sirenHold) h.mask.store (0);
     }
 
@@ -149,7 +152,8 @@ private:
     Siren siren;
     int isoModeActive = 1, isoModePending = -1;
 
-    std::atomic<int> sirenLast { 0 }, sirenPlaying { -1 }, sirenLatched { -1 };
+    std::atomic<int> sirenLast { 0 }, sirenPlaying { -1 }, sirenLatched { -1 }, sirenKillReq { 0 };
+    int sirenKillSeen = 0;
     std::atomic<int> echoKillReq { 0 };
     std::atomic<bool> echoSending { false }, revSending { false };
     int echoKillSeen = 0;

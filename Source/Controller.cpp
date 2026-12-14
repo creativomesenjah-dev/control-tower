@@ -77,8 +77,11 @@ void Controller::perform (A a, int src, bool down)
         case A::SrcCh2:  if (down) p.set (P::EchoSrc, 1.0f); return;
         case A::SrcBoth: if (down) p.set (P::EchoSrc, 2.0f); return;
         case A::IsoModeNext: if (down) p.set (P::IsoMode, (float) ((p.choice (P::IsoMode) + 1) % 3)); return;
-        case A::SirenPitchNext: if (down) p.set (P::SirenPitchPos, (float) ((p.choice (P::SirenPitchPos) + 1) % kNumSirenPitches)); return;
-        case A::SirenSpeedNext: if (down) p.set (P::SirenSpeed, (float) ((p.choice (P::SirenSpeed) + 1) % kNumSirenSpeeds)); return;
+        case A::SirenDelayShorter: engine.sirenDelayShorter.set (src, down); return;
+        case A::SirenDelayLonger:  engine.sirenDelayLonger.set (src, down); return;
+        case A::SirenFbDown:       engine.sirenFbDown.set (src, down); return;
+        case A::SirenFbUp:         engine.sirenFbUp.set (src, down); return;
+        case A::SirenEchoKill:     if (down) engine.killSirenEchoes(); return;
         case A::SirenLatchT:    if (down) p.toggle (P::SirenLatch); return;
         case A::EchoHeadNext: if (down) p.set (P::EchoHead, (float) ((p.choice (P::EchoHead) + 1) % kNumHeadModes)); return;
         case A::EchoKill:
@@ -97,7 +100,7 @@ void Controller::perform (A a, int src, bool down)
             if (down) engine.selectEchoDivision (ai - (int) A::Div1);
             return;
 
-        case A::Siren1: case A::Siren2: case A::Siren3: case A::Siren4: case A::Siren5:
+        case A::Siren1: case A::Siren2: case A::Siren3: case A::Siren4:
             engine.setSiren (ai - (int) A::Siren1, src, down);
             return;
 
@@ -483,12 +486,11 @@ void Controller::handleFlx4 (const juce::MidiMessage& m)
             if (sh) { if (press) engine.deck (d).pushCommand ({ DeckCmd::HotcueClear, i, 1.0 }); }
             else engine.deck (d).pushCommand ({ DeckCmd::Hotcue, i, press ? 1.0 : 0.0 });
         }
-        else if (group == 0x40)     // KEYBOARD -> SIRENA BENIDUB: 4 tonos, MANUAL, LFO, pitch, latch
+        else if (group == 0x40)     // KEYBOARD -> SIRENA (respaldo del nanoPAD2): 4 modos, latch, delay −/+, cortar ecos
         {
-            if (i < 5) engine.setSiren (i, src, press);
-            else if (i == 5) perform (A::SirenSpeedNext, src, press);
-            else if (i == 6) perform (A::SirenPitchNext, src, press);
-            else perform (A::SirenLatchT, src, press);
+            static const A keys[8] = { A::Siren1, A::Siren2, A::Siren3, A::Siren4,
+                                       A::SirenLatchT, A::SirenDelayShorter, A::SirenDelayLonger, A::SirenEchoKill };
+            perform (keys[i & 7], src, press);
         }
         else if (group == 0x10)     // PAD FX1 -> ECHO Y SPRING
         {
@@ -567,12 +569,12 @@ void Controller::handleNano (const juce::MidiMessage& m)
     if (note < 36 || note > 99) return;
     const int scene = (note - 36) / 16, i = (note - 36) % 16;
 
-    static const A scene1[16] = {   // DUB / ECHO (igual que Dub Echo)
-        A::EchoThrow, A::Tap, A::EchoKill, A::EchoFreeze, A::EchoLatchT,
-        A::Div2, A::Div3, A::Div4, A::Div5, A::Div7, A::EchoShorter, A::EchoLonger,
-        A::Siren1, A::Siren2, A::Siren3, A::Siren4 };
+    static const A scene1[16] = {   // ECHO (lo que se usa) + SIRENA con su delay
+        A::EchoThrow, A::EchoLatchT, A::EchoKill, A::Div2, A::Tap, A::EchoFreeze,
+        A::Siren1, A::Siren2, A::Siren3, A::Siren4,
+        A::SirenLatchT, A::SirenDelayShorter, A::SirenDelayLonger, A::SirenFbDown, A::SirenFbUp, A::SirenEchoKill };
     static const A scene2[16] = {   // SPRING, AISLADOR Y ENVÍOS
-        A::RevThrow, A::RevLatchT, A::BothThrow, A::Siren5,
+        A::RevThrow, A::RevLatchT, A::BothThrow, A::Div4,
         A::KillT1, A::KillT2, A::KillT3, A::KillT4, A::KillT5, A::Flat, A::SubBoostT, A::IsoModeNext,
         A::SrcCh1, A::SrcCh2, A::SrcBoth, A::SmpStop };
     static const A scene4[16] = {   // DECKS
@@ -701,10 +703,11 @@ void Controller::updateLeds()
             sendLed (ps, 0x10 + i, fx ? 0x7F : 0);
 
             int dub = 0;
-            if (i < 5) dub = engine.getSirenPlaying() == i ? 0x7F : 0;
-            else if (i == 5) dub = p.choice (P::SirenSpeed) > 0 ? 0x7F : 0;
-            else if (i == 6) dub = p.choice (P::SirenPitchPos) > 0 ? 0x7F : 0;
-            else dub = p.on (P::SirenLatch) ? 0x7F : 0;
+            if (i < 4) dub = (engine.getSirenPlaying() == i || engine.getSirenLatched() == i) ? 0x7F : 0;
+            else if (i == 4) dub = p.on (P::SirenLatch) ? 0x7F : 0;
+            else if (i == 5) dub = engine.sirenDelayShorter.held() ? 0x7F : 0;
+            else if (i == 6) dub = engine.sirenDelayLonger.held() ? 0x7F : 0;
+            else dub = 0;
             sendLed (ps, 0x40 + i, dub);
 
             int iso = 0;

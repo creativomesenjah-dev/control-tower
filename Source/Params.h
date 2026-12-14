@@ -79,13 +79,14 @@ enum class Unit { Db, Pct, Hz, Ms, Sec, Eq, Bi, Choice, Toggle, Raw };
     X (RevDecay,    "revDecay",   "Spring: cola",                 0.f,   1.f,   .6f,    0.f,   Pct)    \
     X (RevTone,     "revTone",    "Spring: tono",                 0.f,   1.f,   .5f,    0.f,   Pct)    \
     X (EchoToRev,   "echoToRev",  "Echo al spring",               0.f,   1.f,  .25f,    0.f,   Pct)    \
-    X (SirenPitchPos,"sirenPitchPos","Sirena: pitch (grave/media/aguda)", 0.f, 2.f, 1.f, 0.f, Choice) \
-    X (SirenSpeed,  "sirenSpeed", "Sirena: LFO (lento/medio/rápido)", 0.f, 2.f, 1.f, 0.f,  Choice) \
     X (SirenLatch,  "sirenLatch", "Sirena: latch (queda sonando)", 0.f, 1.f, 0.f,  0.f,   Toggle) \
-    X (SirenPitch,  "sirenPitch", "Sirena: tono fino",                 0.f,   1.f,   .5f,    0.f,   Pct)    \
-    X (SirenRate,   "sirenRate",  "Sirena: velocidad fina",            0.f,   1.f,   .5f,    0.f,   Pct)    \
+    X (SirenPitch,  "sirenPitchHz","Sirena: pitch",              110.f, 2300.f, 320.f, 500.f,  Hz)     \
+    X (SirenRate,   "sirenRate",  "Sirena: rate",                 0.f,   1.f,   .5f,    0.f,   Pct)    \
+    X (SirenDelay,  "sirenDelay", "Sirena: tiempo del delay",    80.f, 350.f, 290.f,    0.f,   Ms)     \
+    X (SirenFb,     "sirenFb",    "Sirena: repeticiones",         0.f, 105.f,  45.f,    0.f,   Pct)    \
+    X (SirenMix,    "sirenMix",   "Sirena: nivel de los ecos",    0.f,   1.f,  .6f,     0.f,   Pct)    \
     X (SirenLevel,  "sirenLevel", "Sirena: volumen",            -40.f,   6.f,  -6.f,  -10.f,   Db)     \
-    X (SirenEcho,   "sirenEcho",  "Sirena: al echo",              0.f,   1.f,   .5f,    0.f,   Pct)    \
+    X (SirenEcho,   "sirenEcho",  "Sirena: al space echo",        0.f,   1.f,   0.f,    0.f,   Pct)    \
     X (SampLevel,   "sampLevel",  "Samples: volumen",           -40.f,   6.f,  -3.f,  -10.f,   Db)     \
     X (SampEcho,    "sampEcho",   "Samples: al echo",             0.f,   1.f,   .3f,    0.f,   Pct)    \
     X (InOn,        "inOn",       "Entrada en vivo: on",          0.f,   1.f,   0.f,    0.f,   Toggle) \
@@ -173,8 +174,6 @@ public:
                                 : "HPF " + juce::String (juce::roundToInt ((v - 0.5f) * 200.0f)) + "%";
             case Unit::Choice:
                 if (p == P::EchoHead) return juce::String ("CAB. ") + headModeLabel (juce::roundToInt (v));
-                if (p == P::SirenPitchPos) return juce::String::fromUTF8 (sirenPitchName (juce::roundToInt (v)));
-                if (p == P::SirenSpeed) return juce::String::fromUTF8 (sirenSpeedName (juce::roundToInt (v)));
                 return juce::String (juce::roundToInt (v));
             case Unit::Toggle:
             case Unit::Raw:

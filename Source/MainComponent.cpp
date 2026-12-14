@@ -96,13 +96,14 @@ MainComponent::MainComponent()
     // teclas "mantener"
     auto siren = [this] (int i) { return [this, i] (bool down) { controller.perform ((A) ((int) A::Siren1 + i), Hold::Keyboard, down); }; };
     keyHolds = {
-        { 'z', siren (0) }, { 'x', siren (1) }, { 'c', siren (2) }, { 'v', siren (3) }, { 'b', siren (4) },
+        { 'z', siren (0) }, { 'x', siren (1) }, { 'c', siren (2) }, { 'v', siren (3) },
+        { 'b', [this] (bool d) { controller.perform (A::SirenLatchT, Hold::Keyboard, d); } },
         { 'e', [this] (bool d) { controller.perform (A::EchoThrow, Hold::Keyboard, d); } },
         { 'r', [this] (bool d) { controller.perform (A::RevThrow, Hold::Keyboard, d); } },
         { 'f', [this] (bool d) { controller.perform (A::EchoFreeze, Hold::Keyboard, d); } },
-        { 'n', [this] (bool d) { controller.perform (A::SirenPitchNext, Hold::Keyboard, d); } },
-        { 'm', [this] (bool d) { controller.perform (A::SirenSpeedNext, Hold::Keyboard, d); } },
-        { 'j', [this] (bool d) { controller.perform (A::SirenLatchT, Hold::Keyboard, d); } },
+        { 'n', [this] (bool d) { controller.perform (A::SirenDelayShorter, Hold::Keyboard, d); } },
+        { 'm', [this] (bool d) { controller.perform (A::SirenDelayLonger, Hold::Keyboard, d); } },
+        { 'j', [this] (bool d) { controller.perform (A::SirenEchoKill, Hold::Keyboard, d); } },
     };
 
     // ----- audio

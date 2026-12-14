@@ -276,12 +276,24 @@ int main (int argc, char** argv)
         check (std::abs (q.getNorm (P::EchoFb) - 30 / 127.0f) < 0.01f, "nanoPAD2 eje Y: repeticiones");
 
         const float fbBefore = q.get (P::EchoFb), timeBefore = q.get (P::EchoTime);
-        nano (juce::MidiMessage::noteOn (1, 48, (juce::uint8) 100));     // sirena dos tonos
+        nano (juce::MidiMessage::noteOn (1, 42, (juce::uint8) 100));     // escena 1, pad 7: sirena WOOP
         nano (juce::MidiMessage::pitchWheel (1, 12000));
         nano (juce::MidiMessage::controllerEvent (1, 1, 100));
         check (c.e.isSirenHeld() && std::abs (q.get (P::EchoFb) - fbBefore) < 1e-4f && std::abs (q.get (P::EchoTime) - timeBefore) < 1e-3f
                && q.getNorm (P::SirenRate) > 0.7f, "nanoPAD2: con la sirena sonando el XY toca la sirena");
-        nano (juce::MidiMessage::noteOff (1, 48));
+        nano (juce::MidiMessage::noteOff (1, 42));
+
+        // escena 1 nueva: pads 12/13 = DELAY − / + de la sirena (mantener), pad 4 = 1/8 del echo
+        {
+            const float d0 = q.get (P::SirenDelay);
+            nano (juce::MidiMessage::noteOn (1, 47, (juce::uint8) 100)); c.run (0.3); nano (juce::MidiMessage::noteOff (1, 47));
+            const float d1 = q.get (P::SirenDelay);
+            nano (juce::MidiMessage::noteOn (1, 48, (juce::uint8) 100)); c.run (0.3); nano (juce::MidiMessage::noteOff (1, 48));
+            std::printf ("     delay de la sirena: %.0f -> %.0f (DELAY −) -> %.0f ms (DELAY +)\n", d0, d1, q.get (P::SirenDelay));
+            check (d1 < d0 - 20.0f && q.get (P::SirenDelay) > d1 + 20.0f, "nanoPAD2 escena 1: DELAY − / + de la sirena");
+            nano (juce::MidiMessage::noteOn (1, 39, (juce::uint8) 100)); nano (juce::MidiMessage::noteOff (1, 39));
+            check (std::abs (q.get (P::EchoTime) - 60000.0f / c.e.getBpm() / 2.0f) < 2.0f, "nanoPAD2 escena 1: pad 4 = 1/8 del echo");
+        }
 
         nano (juce::MidiMessage::noteOn (1, 60, (juce::uint8) 100)); nano (juce::MidiMessage::noteOff (1, 60));
         check (q.on (P::Kill5), "nanoPAD2 escena 2: kill de banda 5");
@@ -443,13 +455,18 @@ int main (int argc, char** argv)
         q.set (P::FaderA, 0.0f); seg (3.0);           // la cola del resorte sola
         q.set (P::FaderA, 1.0f);
         // 4) sirenas, al echo
-        for (int pitch : { 1, 2 })
+        for (float pitch : { 320.0f, 980.0f })
         {
-            q.set (P::SirenPitchPos, (float) pitch);
-            for (int s = 0; s < 4; ++s) { d.e.setSiren (s, Hold::Mouse, true); seg (1.2); d.e.setSiren (s, Hold::Mouse, false); seg (1.2); }
+            q.set (P::SirenPitch, pitch);
+            for (int s = 0; s < 4; ++s) { d.e.setSiren (s, Hold::Mouse, true); seg (1.4); d.e.setSiren (s, Hold::Mouse, false); seg (1.0); }
         }
-        q.set (P::SirenPitchPos, 1.0f);
-        for (int k = 0; k < 2; ++k) { d.e.setSiren (kSirenManual, Hold::Mouse, true); seg (0.9); d.e.setSiren (kSirenManual, Hold::Mouse, false); seg (1.6); }
+        // delay de la sirena: mantener DELAY − con la sirena sonando hace el "zip"; después cortar ecos
+        q.set (P::SirenPitch, 320.0f); q.set (P::SirenFb, 80.0f);
+        d.e.setSiren (0, Hold::Mouse, true); seg (1.5);
+        d.e.sirenDelayShorter.set (Hold::Mouse, true); seg (0.6); d.e.sirenDelayShorter.set (Hold::Mouse, false);
+        seg (1.0); d.e.setSiren (0, Hold::Mouse, false); seg (2.0);
+        d.e.killSirenEchoes(); seg (0.5);
+        q.set (P::SirenFb, 45.0f); q.set (P::SirenDelay, 290.0f);
         // 5) filtros master: LP barrido con resonancia, después HP
         q.set (P::MRes, 0.7f);
         for (int k = 0; k <= 50; ++k) { q.set (P::MLp, 20000.0f * std::pow (150.0f / 20000.0f, (float) k / 50.0f)); seg (0.05); }

@@ -323,12 +323,25 @@ void Engine::processChunk (const float* const* in, int numIn, float* const* out,
         else for (int i = 0; i < kNumSirenPresets; ++i) if (sirenHold[(size_t) i].held()) { held = i; break; }
         if (! p.on (P::SirenLatch)) sirenLatched.store (-1);
         if (held < 0) held = sirenLatched.load();
-        siren.setPanel (p.choice (P::SirenPitchPos), p.choice (P::SirenSpeed));
+        // DELAY − / + y REPETICIONES − / + mientras se mantienen (el tiempo tiene inercia: hace el "zip")
+        const int dRamp = (sirenDelayLonger.held() ? 1 : 0) - (sirenDelayShorter.held() ? 1 : 0);
+        if (dRamp != 0) p.setNorm (P::SirenDelay, p.getNorm (P::SirenDelay) + (float) dRamp * 0.5f * (float) n / sr);
+        const int fRamp = (sirenFbUp.held() ? 1 : 0) - (sirenFbDown.held() ? 1 : 0);
+        if (fRamp != 0) p.setNorm (P::SirenFb, p.getNorm (P::SirenFb) + (float) fRamp * 0.35f * (float) n / sr);
+        const int k = sirenKillReq.load();
+        if (k != sirenKillSeen) { sirenKillSeen = k; siren.killEchoes(); }
+
+        SirenParams sp;
+        sp.pitchHz  = p.get (P::SirenPitch);
+        sp.rate01   = p.get (P::SirenRate);
+        sp.delayMs  = p.get (P::SirenDelay);
+        sp.feedback = p.get (P::SirenFb) * 0.01f;
+        sp.mix      = p.get (P::SirenMix);
+        siren.setParams (sp);
 
         if (held >= 0 && (! siren.isHeld() || siren.getPreset() != held)) siren.noteOn (held);
         else if (held < 0 && siren.isHeld()) siren.noteOff();
-        siren.setXY (p.get (P::SirenPitch), p.get (P::SirenRate));
-        sirenPlaying.store (siren.isActive() ? siren.getPreset() : -1);
+        sirenPlaying.store (siren.isHeld() ? siren.getPreset() : -1);
 
         juce::FloatVectorOperations::clear (sirenBuf.data(), n);
         if (siren.process (sirenBuf.data(), n, 1.0f))

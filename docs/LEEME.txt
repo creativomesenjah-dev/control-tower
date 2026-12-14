@@ -19,7 +19,7 @@ LOOPS (botones de cada canal)
 
 PADS DE LA FLX4
 - HOT CUE: hot cues
-- KEYBOARD: sirena (1-4 tonos, 5 MANUAL, 6 LFO, 7 PITCH, 8 LATCH)
+- KEYBOARD: sirena (1-4 modos, 5 LATCH, 6-7 DELAY − / +, 8 CORTAR ECOS)
 - BEAT JUMP: kills del aislador (1-5), FLAT (6), SUB BOOST (7), vías 3/4/5 (8)
 - PAD FX2 (SHIFT + PAD FX1): cabezales del echo (1-7) y siguiente modo (8)
 - BEAT LOOP: tiempo del echo (1-7) y TAP (8)
