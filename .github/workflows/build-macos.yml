@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel   # las Mac arm64 de GitHub están sin lugar; desde Intel igual sale universal
     steps:
       - uses: actions/checkout@v4
 
